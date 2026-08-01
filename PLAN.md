@@ -431,8 +431,10 @@ uploads but nothing is published.
   complete baskets first, each group cheapest-first, and the UI greys the partial ones.
   Don't "fix" this back to match the endpoint; two baskets with different contents aren't
   comparable.
-- **Search returns the first 20 matches by barcode order** — arbitrary for a broad query
-  like `חלב`. Relevance ranking would be a real improvement.
+- ~~**Search returns the first 20 matches by barcode order.**~~ **Done.** Scored on
+  match quality (whole word > word start > mid-word), with the first word of the name
+  weighted heaviest — Hebrew grocery names lead with the category — then by branch count
+  and brevity. `חלב` now returns milk rather than protein bars.
 - ~~**Basket still takes hand-typed barcodes.**~~ **Done.** The basket is now built by
   adding products from search results; the free-text barcode field is gone. It was the
   actual bug behind "comparison doesn't work" — typing a product name into a barcode field

@@ -84,6 +84,56 @@ interface Dataset {
 interface Loaded extends Dataset {
   /** barcode -> index into `products`, so both lookups and React keys are O(1). */
   byBarcode: Map<string, number>;
+  /** Search index, parallel to `products`. Built once so each search is a cheap scan. */
+  index: SearchEntry[];
+}
+
+interface SearchEntry {
+  words: string[];
+  norm: string;
+  branches: number;
+  len: number;
+}
+
+/**
+ * Hebrew letters change shape at the end of a word (מ/ם, נ/ן, צ/ץ, פ/ף, כ/ך), and product
+ * names are inconsistent about apostrophes and gershayim (קוטג' vs קוטג, מ"ל vs מל).
+ * Folding both in the query and in the name makes them compare equal.
+ */
+const FINALS: Record<string, string> = { "ם": "מ", "ן": "נ", "ץ": "צ", "ף": "פ", "ך": "כ" };
+
+function normalize(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[םןץףך]/g, (c) => FINALS[c])
+    .replace(/["'’״׳]/g, "");
+}
+
+const wordsOf = (text: string) => normalize(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+
+/**
+ * Relevance of one product to a set of query terms. 0 means it doesn't match at all.
+ *
+ * Every term has to appear somewhere, and each is scored by how cleanly: a whole word
+ * beats the start of a longer word, which beats a match buried mid-word. That single
+ * distinction is what stops a search for חלב (milk) returning חטיף חלבון (protein bar),
+ * which merely contains those letters.
+ *
+ * The heaviest signal is the *first* word. Hebrew grocery names lead with the category, so
+ * 'חלב תנובה 3%' is milk while 'שוק.חלב' is chocolate and 'תחליב רחצה חלב ודבש' is soap —
+ * all three contain חלב as a word, and only the first is what anyone means.
+ */
+function relevance(entry: SearchEntry, terms: string[]): number {
+  let score = 0;
+  for (const term of terms) {
+    if (entry.words.includes(term)) score += 6;
+    else if (entry.words.some((w) => w.startsWith(term))) score += 3;
+    else if (entry.norm.includes(term)) score += 1;
+    else return 0;
+  }
+  if (entry.words[0] === terms[0]) score += 8;
+  else if (entry.words[0]?.startsWith(terms[0])) score += 3;
+  return score;
 }
 
 let cache: Promise<Loaded> | null = null;
@@ -95,7 +145,16 @@ function load(): Promise<Loaded> {
     .then(async (res) => {
       if (!res.ok) throw new Error(`Failed to load data.json: ${res.status}`);
       const data: Dataset = await res.json();
-      return { ...data, byBarcode: new Map(data.products.map((p, i) => [p.b, i])) };
+      return {
+        ...data,
+        byBarcode: new Map(data.products.map((p, i) => [p.b, i])),
+        index: data.products.map((p) => ({
+          words: wordsOf(p.n ?? ""),
+          norm: normalize(p.n ?? ""),
+          branches: p.p.length,
+          len: (p.n ?? "").length,
+        })),
+      };
     })
     .catch((err) => {
       cache = null;
@@ -146,21 +205,40 @@ export async function getDatasetInfo(): Promise<DatasetInfo> {
 }
 
 export async function searchProducts(q: string): Promise<Product[]> {
-  const { products, stores, byBarcode } = await load();
-  const needle = q.trim().toLowerCase();
+  const { products, stores, byBarcode, index } = await load();
+  const needle = q.trim();
   if (needle.length < 2) return [];
 
-  const out: Product[] = [];
-  // An exact barcode leads, so pasting one doesn't get buried under products that merely
-  // contain those digits somewhere.
+  // An exact barcode is unambiguous, so it leads regardless of score.
   const exactIndex = byBarcode.get(needle);
+  const out: Product[] = [];
   if (exactIndex !== undefined) out.push(toProduct(products[exactIndex], exactIndex, stores));
 
-  for (let i = 0; i < products.length && out.length < 20; i++) {
+  const terms = wordsOf(needle);
+  if (!terms.length) return out;
+
+  const hits: number[] = [];
+  const scores = new Float64Array(index.length);
+  for (let i = 0; i < index.length; i++) {
     if (i === exactIndex) continue;
-    const product = products[i];
-    if (product.n?.toLowerCase().includes(needle)) out.push(toProduct(product, i, stores));
+    const score = relevance(index[i], terms);
+    if (score > 0) {
+      scores[i] = score;
+      hits.push(i);
+    }
   }
+
+  hits.sort(
+    (a, b) =>
+      scores[b] - scores[a] ||
+      // Stocked in more branches usually means it's the mainstream product, and it is also
+      // the more useful answer here — more branches to compare across.
+      index[b].branches - index[a].branches ||
+      index[a].len - index[b].len ||
+      products[a].b.localeCompare(products[b].b) // stable, so results don't shuffle
+  );
+
+  for (const i of hits.slice(0, 20 - out.length)) out.push(toProduct(products[i], i, stores));
   return out;
 }
 
