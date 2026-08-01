@@ -196,12 +196,17 @@ export async function compareBasket(items: BasketItem[]): Promise<BasketStoreTot
         items_missing: missing,
       };
     })
-    // Complete baskets first, each group cheapest-first. A branch missing your priciest
-    // item would otherwise take first place for a total that buys you less.
+    // Ranked by usefulness, not by total alone:
+    //   1. branches holding the whole basket, cheapest first
+    //   2. then the rest by how much of the basket they hold, cheapest first within that
+    // Sorting on total alone puts a branch that stocks *nothing* at the top, because an
+    // empty basket costs ₪0.00 — which is how a branch missing your priciest item used to
+    // win outright.
     .sort((a, b) => {
       const aComplete = a.items_missing.length === 0;
       const bComplete = b.items_missing.length === 0;
       if (aComplete !== bComplete) return aComplete ? -1 : 1;
+      if (a.items_found !== b.items_found) return b.items_found - a.items_found;
       return a.total - b.total;
     });
 }

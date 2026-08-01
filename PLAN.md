@@ -433,8 +433,10 @@ uploads but nothing is published.
   comparable.
 - **Search returns the first 20 matches by barcode order** — arbitrary for a broad query
   like `חלב`. Relevance ranking would be a real improvement.
-- **Basket still takes hand-typed barcodes.** An "add to basket" button on search results
-  is the obvious next UX win (Phase 4).
+- ~~**Basket still takes hand-typed barcodes.**~~ **Done.** The basket is now built by
+  adding products from search results; the free-text barcode field is gone. It was the
+  actual bug behind "comparison doesn't work" — typing a product name into a barcode field
+  matched nothing and reported ₪0.00 at every branch, confidently and wrongly.
 
 ---
 
