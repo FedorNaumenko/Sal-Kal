@@ -59,7 +59,7 @@ function SearchTab() {
       const data = await searchProducts(query.trim());
       setResults(data);
     } catch {
-      setError("שגיאה בחיפוש — ודא שהשרת פועל");
+      setError("שגיאה בטעינת המחירים — נסה לרענן את הדף");
     } finally {
       setLoading(false);
     }
@@ -205,7 +205,7 @@ function BasketTab() {
       const data = await compareBasket(basket);
       setResults(data);
     } catch {
-      setError("שגיאה בהשוואה — ודא שהשרת פועל");
+      setError("שגיאה בטעינת המחירים — נסה לרענן את הדף");
     } finally {
       setLoading(false);
     }

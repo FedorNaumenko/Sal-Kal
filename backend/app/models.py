@@ -66,6 +66,10 @@ class Price(Base):
 
 class Promotion(Base):
     __tablename__ = "promotions"
+    # One promo per product per store — the loader keeps the cheapest, so the
+    # API's "promo price if cheaper" rule is deterministic instead of picking
+    # whichever row came back first.
+    __table_args__ = (UniqueConstraint("product_id", "store_id"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), nullable=False)

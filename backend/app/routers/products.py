@@ -7,6 +7,7 @@ from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.cities import canonical_city
 from app.database import get_db
 from app.models import Chain, Price, Product, Promotion, Store
 
@@ -127,7 +128,7 @@ def compare_basket(
         db.scalars(
             select(Store)
             .join(Chain)
-            .where(Store.city.ilike(f"%{city}%"), Store.is_active == True)
+            .where(Store.city.ilike(f"%{canonical_city(city)}%"), Store.is_active == True)
         )
         .all()
     )
@@ -193,7 +194,8 @@ def _get_product_prices(db: Session, product_id: int, city: str) -> list[PriceEn
             .join(Chain, Store.chain_id == Chain.id)
             .where(
                 Price.product_id == product_id,
-                Store.city.ilike(f"%{city}%"),
+                # Store.city is canonical on disk; canonicalize the query to match.
+                Store.city.ilike(f"%{canonical_city(city)}%"),
                 Store.is_active == True,
             )
             .order_by(Price.price)
