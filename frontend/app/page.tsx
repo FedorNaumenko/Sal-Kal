@@ -92,7 +92,7 @@ function SearchTab() {
           <ProductCard key={product.id} product={product} />
         ))}
         {results.length === 0 && !loading && query.length > 0 && (
-          <p className="text-center text-gray-400 text-sm py-8">לא נמצאו תוצאות</p>
+          <p className="text-center text-gray-500 text-sm py-8">לא נמצאו תוצאות</p>
         )}
       </div>
     </div>
@@ -111,7 +111,7 @@ function ProductCard({ product }: { product: Product }) {
       >
         <div className="flex-1 min-w-0">
           <p className="font-semibold truncate">{product.name ?? product.barcode}</p>
-          <p className="text-xs text-gray-400 mt-0.5">
+          <p className="text-xs text-gray-600 mt-0.5">
             {product.manufacturer ?? ""}
             {product.unit_qty ? ` · ${product.unit_qty} ${product.unit_measure ?? ""}` : ""}
           </p>
@@ -119,16 +119,16 @@ function ProductCard({ product }: { product: Product }) {
         <div className="text-left shrink-0">
           {bestPrice ? (
             <>
-              <p className="font-bold text-green-600 text-lg">
+              <p className="font-bold text-green-700 text-lg">
                 ₪{(bestPrice.promo_price ?? bestPrice.price).toFixed(2)}
               </p>
-              <p className="text-xs text-gray-400">הכי זול — {bestPrice.chain_name}</p>
+              <p className="text-xs text-gray-600">הכי זול — {bestPrice.chain_name}</p>
             </>
           ) : (
-            <p className="text-xs text-gray-400">אין מחיר</p>
+            <p className="text-xs text-gray-600">אין מחיר</p>
           )}
         </div>
-        <span className="text-gray-400 text-sm">{open ? "▲" : "▼"}</span>
+        <span className="text-gray-500 text-sm">{open ? "▲" : "▼"}</span>
       </button>
 
       {open && product.prices.length > 0 && (
@@ -140,21 +140,21 @@ function ProductCard({ product }: { product: Product }) {
               <div key={p.store_id} className="px-5 py-3 flex justify-between items-center text-sm">
                 <div>
                   <span className="font-medium">{p.chain_name}</span>
-                  {p.store_name && <span className="text-gray-400"> — {p.store_name}</span>}
+                  {p.store_name && <span className="text-gray-500"> — {p.store_name}</span>}
                   {hasPromo && (
                     <span className="mr-2 text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">
                       מבצע
                     </span>
                   )}
                   {p.promo_description && (
-                    <p className="text-xs text-orange-600 mt-0.5">{p.promo_description}</p>
+                    <p className="text-xs text-orange-700 mt-0.5">{p.promo_description}</p>
                   )}
                 </div>
                 <div className="text-left">
                   {hasPromo && (
-                    <span className="line-through text-gray-300 text-xs ml-2">₪{p.price.toFixed(2)}</span>
+                    <span className="line-through text-gray-500 text-xs ml-2">₪{p.price.toFixed(2)}</span>
                   )}
-                  <span className={`font-semibold ${hasPromo ? "text-orange-600" : ""}`}>
+                  <span className={`font-semibold ${hasPromo ? "text-orange-700" : ""}`}>
                     ₪{effective.toFixed(2)}
                   </span>
                 </div>
@@ -277,7 +277,7 @@ function BasketTab() {
                 <p className="font-semibold">
                   {store.chain_name}
                   {store.store_name && (
-                    <span className="text-gray-400 font-normal"> — {store.store_name}</span>
+                    <span className="text-gray-500 font-normal"> — {store.store_name}</span>
                   )}
                   {i === 0 && (
                     <span className="mr-2 text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">
@@ -285,7 +285,7 @@ function BasketTab() {
                     </span>
                   )}
                 </p>
-                <p className="text-xs text-gray-400 mt-0.5">
+                <p className="text-xs text-gray-600 mt-0.5">
                   {store.items_found}/{basket.length} פריטים נמצאו
                   {store.items_missing.length > 0 && ` · חסרים: ${store.items_missing.join(", ")}`}
                 </p>
