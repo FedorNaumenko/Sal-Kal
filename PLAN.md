@@ -424,6 +424,13 @@ uploads but nothing is published.
   narrowed to the city's stores if CI time hurts.
 - **`compare_basket` in the FastAPI app is still O(stores × items) queries.** Moot for
   the deployed site.
+- **The frontend now ranks baskets differently from the endpoint, on purpose.** The
+  endpoint sorted purely by total, which puts a branch first for *not stocking* your
+  dearest item — with three items it ranked five incomplete baskets above the cheapest
+  complete one, and badged an incomplete basket "הזול ביותר". `lib/api.ts` now ranks
+  complete baskets first, each group cheapest-first, and the UI greys the partial ones.
+  Don't "fix" this back to match the endpoint; two baskets with different contents aren't
+  comparable.
 - **Search returns the first 20 matches by barcode order** — arbitrary for a broad query
   like `חלב`. Relevance ranking would be a real improvement.
 - **Basket still takes hand-typed barcodes.** An "add to basket" button on search results
