@@ -107,9 +107,10 @@ function Colophon() {
 }
 
 /* ── masthead ─────────────────────────────────────────────────────────────────
-   No marketing hero: people arrive to look a price up. The wordmark states the
-   promise, and the provenance line says how many branches and when the prices were
-   read — scraped data is worth exactly as much as its freshness.                */
+   No marketing hero and no tagline: people arrive to look a price up, not to be sold
+   the idea of looking a price up. Just the wordmark and what the data covers — how
+   many branches, how many products, read when. Where the numbers come from is the
+   colophon's job, at the foot of the page.                                        */
 
 function Masthead() {
   const [info, setInfo] = useState<DatasetInfo | null>(null);
@@ -122,10 +123,7 @@ function Masthead() {
       <h1 className="font-display text-display sm:text-display-l leading-none">
         סל<span className="text-slash">־קל</span>
       </h1>
-      <p className="mt-3 max-w-md text-base leading-snug text-ink-soft">
-        מחירי הסופרמרקטים בפתח תקווה, מתוך הנתונים שהרשתות מחויבות לפרסם בכל יום.
-      </p>
-      <p className="mt-5 font-mono text-2xs uppercase tracking-wide text-ink-soft tabular">
+      <p className="mt-4 font-mono text-2xs uppercase tracking-wide text-ink-soft tabular">
         {info ? (
           <>
             {info.city} · {info.stores} סניפים · {count(info.products)} מוצרים ·{" "}
