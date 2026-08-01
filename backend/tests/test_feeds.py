@@ -99,6 +99,45 @@ OSHER_AD_STORES = """<?xml version="1.0" encoding="utf-8"?>
 </Root>
 """
 
+# As of 2026-08-01 Shufersal replaced the SAP-namespaced STORES/STORE format above with
+# this one — nested under SubChains, numeric <City> codes, and the city only present in
+# <StoreName>, usually abbreviated to פ"ת. That change silently cut Petah Tikva coverage
+# from 18 stores to 3 before it was caught.
+SHUFERSAL_STORES_2026_08 = """<?xml version="1.0" encoding="utf-8"?>
+<Chain>
+  <ChainID>7290027600007</ChainID>
+  <ChainName>שופרסל</ChainName>
+  <SubChains>
+    <SubChain>
+      <SubChainID>002</SubChainID>
+      <Stores>
+        <Store>
+          <StoreID>104</StoreID>
+          <StoreName>שלי פ"ת- גד מכנס</StoreName>
+          <Address>רוטשילד 180</Address>
+          <City>7600</City>
+        </Store>
+        <Store>
+          <StoreID>999</StoreID>
+          <StoreName>שלי חיפה- אורן</StoreName>
+          <City>4000</City>
+        </Store>
+      </Stores>
+    </SubChain>
+    <SubChain>
+      <SubChainID>007</SubChainID>
+      <Stores>
+        <Store>
+          <StoreID>178</StoreID>
+          <StoreName>BE סגולה פתח תקווה</StoreName>
+          <City>7600</City>
+        </Store>
+      </Stores>
+    </SubChain>
+  </SubChains>
+</Chain>
+"""
+
 SHUFERSAL_PROMO = """<?xml version="1.0" encoding="utf-8"?>
 <root>
   <StoreId>080</StoreId>
@@ -194,6 +233,28 @@ def test_shufersal_stores_through_the_sap_namespace():
     assert by_id["15"]["address"] == "רוטשילד 79"
     assert by_id["104"]["name"] == 'שלי פ"ת- גד מכנס'
     assert by_id["104"]["address"] is None, "a missing element must be None, not ''"
+
+
+def test_shufersal_2026_08_subchain_nested_stores():
+    """
+    The format Shufersal switched to: stores nested under SubChains, numeric City, city
+    only in StoreName. Regression guard — this shape cut coverage 18 -> 3 stores.
+    """
+    stores = feeds.read_stores(_write("Stores-c.xml", SHUFERSAL_STORES_2026_08))
+    assert len(stores) == 3, "stores nested two levels under SubChains must be found"
+
+    by_id = {s["store_id"]: s for s in stores}
+    assert by_id["104"]["name"] == 'שלי פ"ת- גד מכנס'
+    assert by_id["104"]["city"] == "7600", "numeric code is passed through as-is"
+
+    # The abbreviated branch and the spelled-out one must both resolve to the city;
+    # the Haifa store must not.
+    from app.cities import city_contains, store_city_text
+    resolved = {
+        sid: city_contains(store_city_text(s["city"], s["name"]), "פתח תקווה")
+        for sid, s in by_id.items()
+    }
+    assert resolved == {"104": True, "178": True, "999": False}, resolved
 
 
 def test_osher_ad_stores_keep_the_numeric_city():

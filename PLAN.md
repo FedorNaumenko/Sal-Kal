@@ -415,8 +415,10 @@ uploads but nothing is published.
 - **`fetch_and_load.py` still loses 26% of prices** — it goes through the CSV parser.
   Either port it onto `app/feeds.py` or drop it; the static build has superseded it.
   Nothing deployed depends on it.
-- **Promotions land zero rows for Petah Tikva.** Loader and XML reader both handle them;
-  no PT promo file has been downloaded. Needs a `PROMO_FULL_FILE` scrape.
+- ~~**Promotions land zero rows for Petah Tikva.**~~ **Resolved.** The first CI run
+  downloaded `PROMO_FULL_FILE` and found **9,042 promotions** — the badge will populate on
+  the next successful deploy. (Local dumps are still from April and have none, so
+  `--skip-scrape` builds show zero.)
 - **The nightly job downloads ~1.5 GB.** Marked with a `ponytail:` comment in
   `build_static.py`. The scraper engines accept a single `store_id`, so this could be
   narrowed to the city's stores if CI time hurts.
@@ -426,3 +428,56 @@ uploads but nothing is published.
   like `חלב`. Relevance ranking would be a real improvement.
 - **Basket still takes hand-typed barcodes.** An "add to basket" button on search results
   is the obvious next UX win (Phase 4).
+
+---
+
+## 9. First deploy: Shufersal changed its store feed (2026-08-01)
+
+The first CI run failed — correctly. `test_static_build.py` caught it:
+
+```
+Stores in 'פתח תקווה': 3          (expected ~18)
+Price files: 490 scanned, 4 in scope
+AssertionError: expected the full Petah Tikva set, got 3
+```
+
+Everything before that step passed, including the full scrape, so this was real data, not
+infrastructure.
+
+**Cause: Shufersal replaced its store feed format between April and August 2026.**
+
+| | April 2026 | August 2026 |
+|---|---|---|
+| Root | SAP-namespaced `abap` → `STORES`/`STORE` | `Chain`/`SubChains`/`SubChain`/`Stores`/`Store` |
+| City | real names (`פתח תקוה`) | **numeric codes** (`7600`) — 110 distinct, all digits |
+| City actually available in | `CITY` | `StoreName` only, usually **abbreviated to `פ"ת`** |
+| Price filenames | `PriceFull{chain}-{store}-{datetime}` | `PriceFull{chain}-{subchain}-{store}-{date}-{time}` |
+
+`feeds.py` survived the structural change — it looks tags up case-insensitively and reads
+`<StoreId>` from the XML body rather than the filename, so all 420 stores still parsed.
+What broke was city resolution: the numeric-code fallback used the store name, and 12 of
+the 14 Petah Tikva branches write `פ"ת` rather than `פתח תקווה`. Only the 2 that spell it
+out, plus Osher Ad's one branch, matched — exactly the 3 reported.
+
+**Fixed:**
+- `cities.CITY_ALIASES` maps a canonical city to the abbreviations the feeds actually use;
+  `city_contains` checks them. `canonical_city` also folds Hebrew geresh/gershayim (`״`,
+  `׳`) to ASCII quotes so `פ״ת` and `פ"ת` compare equal.
+- `cities.store_city_text` centralizes "use the city field unless it's a numeric code" —
+  both chains now need it, so it stopped being an Osher Ad quirk.
+- Stores in scope now record the **canonical city** rather than a string derived from the
+  branch name, which was putting values like `שלי פ"ת גד מכנס` in a `city` field.
+- Verified against the real August feed: **14 of 14** Shufersal Petah Tikva stores resolve,
+  no false positives, and April's format still works (backwards compatible).
+- `test_feeds.py` pins the new shape as a fixture, and `test_pipeline.py` pins the
+  abbreviations — including the negative cases (`שלי חיפה`, `אקספרס ת"א`).
+
+**Also corrected:** the "≥ 17 stores" assertion was wrong in kind. Branch counts churn —
+Shufersal genuinely went 17 → 14 as stores closed. It's now a floor of 10, which catches a
+collapse without failing on normal change.
+
+**Worth internalizing:** two independent silent-data-loss bugs in this project have now
+come from a feed changing shape without notice. The lesson isn't "add more assertions on
+counts", it's that every join key should come from the document body, never a filename,
+and every derived field needs a canonicalization step with a test pinning the real-world
+inputs.

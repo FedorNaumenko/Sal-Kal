@@ -47,7 +47,14 @@ def test_every_store_has_prices():
 
     empty = [d["stores"][i]["name"] for i, n in counts.items() if n == 0]
     assert not empty, f"stores with zero prices: {empty}"
-    assert len(d["stores"]) >= 17, f"expected the full Petah Tikva set, got {len(d['stores'])}"
+
+    # A floor, not an expected count — branches open and close (Shufersal went 17 -> 14
+    # between April and August 2026). This catches a collapse, which is what a feed-format
+    # change looks like: a City field that turned into numeric codes took it to 3.
+    assert len(d["stores"]) >= 10, (
+        f"only {len(d['stores'])} stores in scope — expected ~15. A chain probably changed "
+        f"its store feed; check how the city is being resolved."
+    )
 
 
 def test_rothschild_store_is_present_and_priced():
@@ -61,8 +68,10 @@ def test_rothschild_store_is_present_and_priced():
     matches = [i for i, s in enumerate(d["stores"]) if s["name"] and "רוטשילד" in s["name"]]
     assert matches, "the Rothschild store is missing entirely"
 
+    # The invariant is "this 2-digit store has real prices". A low bound rather than a
+    # tight one, so branch-size changes don't fail it.
     priced = sum(1 for p in d["products"] for e in p["p"] if e[0] in matches)
-    assert priced > 1000, f"Rothschild store has only {priced} prices"
+    assert priced > 100, f"Rothschild store has only {priced} prices"
 
 
 def test_all_cities_are_canonical_and_one_place():

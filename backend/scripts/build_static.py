@@ -44,7 +44,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app import feeds
-from app.cities import canonical_city, city_contains, normalize_store_id
+from app.cities import canonical_city, city_contains, normalize_store_id, store_city_text
 from scripts.fetch_and_load import CHAINS, DUMPS_DIR, ensure_dirs, scrape
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -77,13 +77,7 @@ def collect_stores(chains: list[tuple[str, Path]], city_filter: str) -> tuple[li
         files = feeds.feed_files(directory, "stores")
         for path in files:
             for row in feeds.read_stores(path):
-                # Osher Ad's City element holds a numeric code, not a name — the city is
-                # in the store name instead ('פתח תקווה - סגולה').
-                raw_city = row["city"]
-                if raw_city and raw_city.isdigit():
-                    raw_city = row["name"]
-                city = canonical_city(raw_city)
-                if not city_contains(city, city_filter):
+                if not city_contains(store_city_text(row["city"], row["name"]), city_filter):
                     continue
                 store_id = normalize_store_id(row["store_id"])
                 if not store_id or (chain_key, store_id) in index:
@@ -92,7 +86,10 @@ def collect_stores(chains: list[tuple[str, Path]], city_filter: str) -> tuple[li
                 stores.append({
                     "chain_name": CHAINS.get(chain_key, chain_key),
                     "name": row["name"],
-                    "city": city,
+                    # Every store in scope gets the same canonical city. Deriving it from
+                    # the store name instead would store things like 'שלי פ"ת גד מכנס'
+                    # as a city; the branch is already in `name`.
+                    "city": canonical_city(city_filter),
                     "address": row["address"],
                 })
         log.info("%s: %d store file(s)", chain_key, len(files))

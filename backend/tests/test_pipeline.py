@@ -38,11 +38,32 @@ def test_petah_tikva_spellings_collapse_to_one_city():
 
 
 def test_osher_ad_store_name_still_matches_city():
-    """Osher Ad's city column is numeric, so the loader stores the branch name."""
+    """Both chains publish numeric city codes, so matching falls back to the store name."""
     assert city_contains("פתח תקווה - סגולה", "פתח תקווה")
     assert city_contains("פתח תקוה סגולה", "פתח-תקווה")
     assert not city_contains("תל אביב", "פתח תקווה")
     assert not city_contains(None, "פתח תקווה")
+
+
+def test_abbreviated_city_in_store_name_matches():
+    """
+    12 of Shufersal's 14 Petah Tikva branches abbreviate it in the store name. Missing
+    these dropped coverage to 3 stores.
+    """
+    for name in ('שלי פ"ת- גד מכנס', 'יש פ"ת- רוטשילד', 'אקספרס פ"ת- קק"ל',
+                 'BE  מדיקל-בלינסון פ"ת', 'שלי פ״ת -העצמאות'):  # last uses gershayim
+        assert city_contains(name, "פתח תקווה"), name
+
+    # Other cities' branches must not be swept in.
+    for name in ("שלי חיפה- אורן", "שלי באר יעקב", 'אקספרס ת"א- דיזנגוף'):
+        assert not city_contains(name, "פתח תקווה"), name
+
+
+def test_store_city_text_prefers_a_real_city_over_the_store_name():
+    from app.cities import store_city_text
+    assert store_city_text("פתח תקווה", "שלי משהו") == "פתח תקווה"
+    assert store_city_text("7600", 'שלי פ"ת- גד מכנס') == 'שלי פ"ת- גד מכנס'
+    assert store_city_text(None, "שם") == "שם"
 
 
 def test_dedup_keeps_newest_snapshot():
