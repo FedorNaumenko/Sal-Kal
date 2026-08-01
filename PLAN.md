@@ -492,3 +492,38 @@ come from a feed changing shape without notice. The lesson isn't "add more asser
 counts", it's that every join key should come from the document body, never a filename,
 and every derived field needs a canonicalization step with a test pinning the real-world
 inputs.
+
+---
+
+## 10. Design audit and fixes (2026-08-01)
+
+Ran a design audit against the anti-slop checklist. Structural fingerprint passed — no
+gradient hero, no purple, no Inter-everywhere, no 3-up feature grid, no eyebrows, no italic
+headers, no emoji icons, no invented metrics, no re-drawn chrome. 2 critical · 4 major ·
+4 minor found, all fixed:
+
+| Finding | Fix |
+|---|---|
+| Side-stripe surfaces (`border-s-[3px]` ×3) | Hairline border + a 8px accent square |
+| `--color-card: #ffffff` | `#fbfbf9`, tinted toward the paper |
+| 7 one-off `text-[…]` literals, no ramp | `--text-2xs…--text-display-l` in `@theme` |
+| No motion tokens | `--ease-out`, `--dur-short`, `--dur-mid` |
+| Tabs announced as navigation | `<div>` + `aria-pressed`, no `<nav>`/`aria-current` |
+| No footer, no attribution | Colophon: feed provenance, daily cadence, staleness caveat, scope |
+| Results/basket had no headings | `h2` on both; `sr-only` where a visible one would be redundant |
+| Focus ring colour eased in | `.tx` transitions colour + opacity, never `outline-color` |
+| No `overflow-x` guard | `clip` on html and body |
+| `×`, `✓`, `+` as pseudo-icons | Words (`הסרה`, `בסל · להסרה`, `הוספה לסל`) |
+| Per-card entrance stagger | One entrance on the results group |
+
+**Spacing deliberately not tokenized further** — Tailwind v4's numeric utilities already
+*are* a 4pt scale (`--spacing: 0.25rem`). A parallel `--space-*` set would be a second
+scale saying the same thing.
+
+Verified after the fixes: 0 contrast failures across both views (search and basket),
+0 side-stripes, `aria-pressed` correct, no horizontal scroll and no wrapped clickable
+labels at 320/375/414/768, all card entrance delays 0s, no console errors.
+
+**Also:** the masthead line changed from a slogan to a provenance statement — a tool that
+republishes someone else's prices is better served explaining where they come from than
+having a tagline.
