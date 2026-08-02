@@ -160,6 +160,42 @@ def test_shape_is_what_the_frontend_expects():
         assert effective == sorted(effective), product
 
 
+def test_branch_with_no_prices_is_dropped_and_indices_stay_correct():
+    """
+    A branch that published no prices today is pruned from the output, and the survivors
+    are renumbered. The renumbering is the risky part: get it wrong and prices are silently
+    attributed to the wrong shop. Two branches, only one with a price file, distinct prices.
+    """
+    import tempfile
+    from scripts.build_static import build
+
+    root = Path(tempfile.mkdtemp())
+    chain = root / "Shufersal"
+    chain.mkdir()
+
+    (chain / "Stores7290-000-20260801.xml").write_text(
+        """<Root><SubChains><SubChain><Stores>
+             <Store><StoreID>001</StoreID><StoreName>פתח תקווה ראשון</StoreName><City>0</City></Store>
+             <Store><StoreID>002</StoreID><StoreName>פתח תקווה שני</StoreName><City>0</City></Store>
+           </Stores></SubChain></SubChains></Root>""",
+        encoding="utf-8",
+    )
+    # Only branch 002 publishes prices.
+    (chain / "PriceFull7290-002-202608010300.xml").write_text(
+        """<Root><StoreId>002</StoreId><Items>
+             <Item><ItemCode>111</ItemCode><ItemName>מוצר</ItemName><ItemPrice>7.50</ItemPrice></Item>
+           </Items></Root>""",
+        encoding="utf-8",
+    )
+
+    data = build(root, ["SHUFERSAL"], "פתח תקווה")
+
+    assert len(data["stores"]) == 1, [s["name"] for s in data["stores"]]
+    assert data["stores"][0]["name"] == "פתח תקווה שני", "the priced branch must be the survivor"
+    entries = data["products"][0]["p"]
+    assert entries == [[0, 7.5]], entries  # renumbered to 0, price intact
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

@@ -566,8 +566,8 @@ def main():
     parser = argparse.ArgumentParser(description="Fetch and load Israeli supermarket prices")
     parser.add_argument(
         "--scrapers", nargs="+",
-        default=["SHUFERSAL", "OSHER_AD"],
-        help="Scraper keys to run (default: SHUFERSAL OSHER_AD)"
+        default=["SHUFERSAL", "OSHER_AD", "KESHET"],
+        help="Scraper keys to run (default: SHUFERSAL OSHER_AD KESHET)"
     )
     parser.add_argument(
         "--city", default="פתח תקווה",

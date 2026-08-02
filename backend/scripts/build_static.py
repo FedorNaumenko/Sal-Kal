@@ -165,15 +165,27 @@ def build(dumps_dir: Path, scraper_keys: list[str], city_filter: str) -> dict:
         raise SystemExit("No prices found for any store in scope — refusing to write an empty file.")
     promos = collect_promos(chains, index)
 
+    # A branch that published no prices today contributes nothing to a comparison — it
+    # would read "nothing here" against every basket — and keeping it would also fail the
+    # build's own no-empty-store check, so one chain skipping one file would block the
+    # whole deploy. Drop those branches and renumber the rest.
+    used = {i for data in raw_products.values() for i in data["prices"]}
+    dropped = [s["name"] for i, s in enumerate(stores) if i not in used]
+    if dropped:
+        log.info("Dropped %d branch(es) with no prices today: %s", len(dropped), ", ".join(map(str, dropped)))
+    remap = {old: new for new, old in enumerate(i for i in range(len(stores)) if i in used)}
+    stores = [s for i, s in enumerate(stores) if i in used]
+
     products = []
     for barcode, data in raw_products.items():
         entries = []
         for store_index, price in data["prices"].items():
             promo = promos.get((barcode, store_index))
+            new_index = remap[store_index]
             if promo and promo[0] < price:
-                entries.append([store_index, price, promo[0], promo[1]])
+                entries.append([new_index, price, promo[0], promo[1]])
             else:
-                entries.append([store_index, price])
+                entries.append([new_index, price])
         # Cheapest effective price first, so the UI's "הכי זול" on p[0] is honest.
         entries.sort(key=lambda e: e[2] if len(e) > 2 else e[1])
 
@@ -194,7 +206,7 @@ def build(dumps_dir: Path, scraper_keys: list[str], city_filter: str) -> dict:
 
 def main():
     parser = argparse.ArgumentParser(description="Build the static data.json for GitHub Pages")
-    parser.add_argument("--scrapers", nargs="+", default=["SHUFERSAL", "OSHER_AD"])
+    parser.add_argument("--scrapers", nargs="+", default=["SHUFERSAL", "OSHER_AD", "KESHET"])
     parser.add_argument("--city", default="פתח תקווה")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--limit", type=int, default=None,

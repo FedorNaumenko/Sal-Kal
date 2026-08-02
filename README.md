@@ -6,11 +6,12 @@ Hebrew price-comparison web app for Israeli supermarkets, scoped to Petah Tikva
 Data comes from the chains' legally-mandated public price feeds, downloaded with
 [`il-supermarket-scarper`](https://github.com/erlichsefi/israeli-supermarket-scarpers).
 
-Chains in scope: **Shufersal** (שופרסל), **Osher Ad** (אושר עד).
-`KESHET` (קשת טעמים) is wired into the config but not yet scraped.
+Chains in scope: **Shufersal** (שופרסל), **Osher Ad** (אושר עד),
+**Keshet Teamim** (קשת טעמים).
 
-Currently: **18 stores, ~19,700 products, ~60,500 prices** — a 3 MB `data.json`
-that gzips to about 0.5 MB.
+Currently: **20 branches, ~32,600 products, ~86,000 prices** — a 4.7 MB `data.json`.
+Keshet runs on the Cerberus portal rather than the other two chains' feeds, but
+`app/feeds.py` reads all three without a special case.
 
 See [PLAN.md](PLAN.md) for current state, known bugs, and the roadmap.
 
@@ -77,7 +78,7 @@ python -m scripts.fetch_and_load --skip-scrape
 uvicorn app.main:app --reload    # http://localhost:8000/docs
 ```
 
-Useful flags: `--scrapers SHUFERSAL OSHER_AD`, `--city "פתח תקווה"`, `--limit 20`.
+Useful flags: `--scrapers SHUFERSAL OSHER_AD KESHET`, `--city "פתח תקווה"`, `--limit 20`.
 
 **Caveat:** `fetch_and_load.py` still goes through `il-supermarket-parsers` and so
 inherits the data loss described below. The static build does not.
@@ -138,3 +139,8 @@ no exception, just missing rows.
 - **`Quantity` is the amount, `UnitQty` is its unit.** Crossing them renders as
   `0 ק"ג` instead of `425 גרמים`.
 - **`NO_BODY` is Osher Ad's null sentinel** in promo data, not a value.
+- **Every chain now publishes a placeholder in `City`** — Shufersal numeric codes, Osher Ad
+  numeric codes, Keshet a literal `0`. The city only exists in the store name, so
+  `cities.store_city_text` is the rule, not the exception.
+- **A branch can publish no prices on a given day.** `build_static.py` drops those from the
+  output and renumbers, so one missing file doesn't block a deploy.

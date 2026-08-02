@@ -419,6 +419,10 @@ uploads but nothing is published.
   downloaded `PROMO_FULL_FILE` and found **9,042 promotions** — the badge will populate on
   the next successful deploy. (Local dumps are still from April and have none, so
   `--skip-scrape` builds show zero.)
+- ~~**Add KESHET.**~~ **Done.** 2 Petah Tikva branches (ids 20 and 120), ~25,750 prices
+  between them. It runs on the Cerberus portal, a different platform, but `app/feeds.py`
+  read both its store and price XML with no code change — the only new wrinkle was a `City`
+  field of literal `0`, which the existing store-name fallback already covers.
 - **The nightly job downloads ~1.5 GB.** Marked with a `ponytail:` comment in
   `build_static.py`. The scraper engines accept a single `store_id`, so this could be
   narrowed to the city's stores if CI time hurts.
