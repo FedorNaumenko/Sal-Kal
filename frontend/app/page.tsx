@@ -120,9 +120,22 @@ function Masthead() {
 
   return (
     <header className="pt-12 pb-8">
-      <h1 className="font-display text-display sm:text-display-l leading-none">
-        סל<span className="text-slash">־קל</span>
-      </h1>
+      <div className="flex items-center gap-3 sm:gap-4">
+        {/* Decorative: the h1 beside it already says סל־קל, so announcing it twice would
+            only make a screen reader repeat itself. basePath-prefixed because a plain
+            <img> src is not rewritten the way next/link and next/image are. */}
+        <img
+          src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/mark.png`}
+          alt=""
+          aria-hidden="true"
+          width={144}
+          height={144}
+          className="h-10 w-10 shrink-0 sm:h-12 sm:w-12"
+        />
+        <h1 className="font-display text-display sm:text-display-l leading-none">
+          סל<span className="text-slash">־קל</span>
+        </h1>
+      </div>
       <p className="mt-4 font-mono text-2xs uppercase tracking-wide text-ink-soft tabular">
         {info ? (
           <>
