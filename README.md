@@ -1,4 +1,12 @@
-# סל-קל / Sal-Kal
+<p align="center">
+  <img src=".github/banner.png" alt="סל־קל — Sal-Kal: supermarket price comparison in Petah Tikva" width="840">
+</p>
+
+<p align="center">
+  <a href="https://fedornaumenko.github.io/Sal-Kal/"><strong>fedornaumenko.github.io/Sal-Kal</strong></a>
+</p>
+
+# סל־קל / Sal-Kal
 
 Hebrew price-comparison web app for Israeli supermarkets, scoped to Petah Tikva
 (פתח תקווה). Compare a single product or a whole basket across nearby stores.
@@ -114,6 +122,38 @@ frontend/
   lib/api.ts       loads data.json, client-side search and basket comparison
 .github/workflows/deploy.yml
 ```
+
+## Legal and data
+
+**Not affiliated with any retailer.** Shufersal, Osher Ad and Keshet Teamim are
+trademarks of their owners. Their names appear here only to identify whose prices are
+being shown — this project is independent, and nothing in it implies endorsement.
+
+**Where the prices come from.** Israeli law requires food retailers above a certain size
+to publish their prices and promotions in a public, machine-readable feed. This project
+reads those feeds. Prices are facts about the world, not creative work, and are reproduced
+here as published.
+
+**They can be wrong.** Feeds are read once a day and a shelf can change before the next
+read. Do not rely on a price here for a purchase decision without checking it. No warranty
+of accuracy, completeness or fitness for any purpose is offered.
+
+**Scope.** Petah Tikva branches of three chains. Promotions appear only where the chain
+publishes an explicit promotional price; club-card and till discounts are not included, so
+a real basket can come out cheaper than what is shown here.
+
+**Privacy.** The deployed site is static. There is no backend, no database, no analytics,
+no cookies, no local storage and no logging of anything you type — verified by grep, not
+just by intent. Your searches and basket never leave your browser.
+
+### Third-party licences
+
+| | |
+|---|---|
+| Next.js, React, FastAPI, SQLAlchemy, `il-supermarket-scarper`, `il-supermarket-parsers` | MIT |
+| pandas | BSD 3-Clause |
+| psycopg2-binary | LGPL with exceptions — local backend tool only, never shipped to the site |
+| Suez One, Alef, Azeret Mono | SIL Open Font License 1.1, self-hosted at build by `next/font` |
 
 ## Data notes
 
