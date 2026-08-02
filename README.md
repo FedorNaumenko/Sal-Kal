@@ -146,6 +146,14 @@ a real basket can come out cheaper than what is shown here.
 no cookies, no local storage and no logging of anything you type — verified by grep, not
 just by intent. Your searches and basket never leave your browser.
 
+**Licence.** The code is MIT — see [LICENSE](LICENSE). That covers the code only, not the
+price data (which belongs to the retailers who publish it) and not the cart icon below.
+
+> **Icon provenance unconfirmed.** `app/icon.svg` was supplied as an Illustrator export
+> with no author or licence metadata. Free icon sites commonly require attribution, so
+> until its source is confirmed this is the one asset in the repo whose redistribution
+> rights aren't established. Swapping it for a known-licensed mark is a two-minute change.
+
 ### Third-party licences
 
 | | |

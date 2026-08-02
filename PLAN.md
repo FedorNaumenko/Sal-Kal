@@ -423,6 +423,10 @@ uploads but nothing is published.
   between them. It runs on the Cerberus portal, a different platform, but `app/feeds.py`
   read both its store and price XML with no code change — the only new wrinkle was a `City`
   field of literal `0`, which the existing store-name fallback already covers.
+- **The cart icon's licence is unconfirmed.** Supplied as a bare Illustrator export with
+  no author or licence metadata. Prices are facts and carry no copyright, but an icon is
+  creative work — this is the only asset in a public repo whose redistribution rights
+  aren't established. Confirm the source or swap it.
 - **The nightly job downloads ~1.5 GB.** Marked with a `ponytail:` comment in
   `build_static.py`. The scraper engines accept a single `store_id`, so this could be
   narrowed to the city's stores if CI time hurts.
