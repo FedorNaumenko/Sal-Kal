@@ -7,11 +7,6 @@
 </p>
 
 <p align="center">
-  <em>Search a product, see every branch's price, build a basket, find where it's cheapest.<br>
-  Recorded at 2× speed.</em>
-</p>
-
-<p align="center">
   <a href="https://fedornaumenko.github.io/Sal-Kal/"><strong>fedornaumenko.github.io/Sal-Kal</strong></a>
 </p>
 
