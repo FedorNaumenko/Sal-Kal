@@ -3,6 +3,15 @@
 </p>
 
 <p align="center">
+  <img src=".github/demo.gif" alt="Searching for milk, seeing the price at every Petah Tikva branch, then comparing a whole basket" width="640">
+</p>
+
+<p align="center">
+  <em>Search a product, see every branch's price, build a basket, find where it's cheapest.<br>
+  Recorded at 2× speed.</em>
+</p>
+
+<p align="center">
   <a href="https://fedornaumenko.github.io/Sal-Kal/"><strong>fedornaumenko.github.io/Sal-Kal</strong></a>
 </p>
 
@@ -17,7 +26,10 @@ Data comes from the chains' legally-mandated public price feeds, downloaded with
 Chains in scope: **Shufersal** (שופרסל), **Osher Ad** (אושר עד),
 **Keshet Teamim** (קשת טעמים).
 
-Currently: **20 branches, ~32,600 products, ~86,000 prices** — a 4.7 MB `data.json`.
+Roughly **20 branches, 33,000 products and 86,000 prices** at the time of writing — a
+4.7 MB `data.json`. The exact figures move with every nightly build; the site's masthead
+shows the current ones.
+
 Keshet runs on the Cerberus portal rather than the other two chains' feeds, but
 `app/feeds.py` reads all three without a special case.
 
