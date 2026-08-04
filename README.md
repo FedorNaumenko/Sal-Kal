@@ -1,8 +1,4 @@
 <p align="center">
-  <img src=".github/banner.png" alt="סל־קל — Sal-Kal: supermarket price comparison in Petah Tikva" width="840">
-</p>
-
-<p align="center">
   <img src=".github/demo.gif" alt="Searching for milk, seeing the price at every Petah Tikva branch, then comparing a whole basket" width="560">
 </p>
 
